@@ -1,30 +1,56 @@
 const MAX_CHARS = 5000;
 const PREVIEW_CHARS = 300;
 const COUNTER_SHOW_AT = 4001;
+const COUNTER_WARN_AT = 4900;
+const STATUS_DURATION_MS = 2500;
 
 const formView = document.getElementById("form-view");
 const listView = document.getElementById("list-view");
 const textarea = document.getElementById("idea");
 const counter = document.getElementById("counter");
-const counterMeta = counter ? counter.closest(".meta") : null;
+const statusEl = document.getElementById("status");
 const submitBtn = document.getElementById("submit");
 const showListBtn = document.getElementById("show-list");
 const showFormBtn = document.getElementById("show-form");
+const listTitle = document.getElementById("list-title");
 const ideasContainer = document.getElementById("ideas");
 const emptyState = document.getElementById("empty-state");
 const formError = document.getElementById("form-error");
 
-// Translations will be loaded from the backend
+const FALLBACK_TRANSLATIONS = {
+  textarea_label: "Your idea",
+  textarea_placeholder: "Your idea:",
+  counter_format: "{count} / {max}",
+  submit_button: "Save",
+  show_list_button: "See my ideas",
+  shortcut_hint: "Ctrl+Enter to save",
+  saved_message: "Idea saved.",
+  form_error: "Unable to save this idea.",
+  list_title: "My ideas",
+  new_idea_button: "New idea",
+  empty_state: "No ideas yet.",
+  delete_label: "delete",
+  delete_confirm: "Delete this idea?",
+  html_lang: "en",
+};
+
 let translations = {};
+let saving = false;
+let statusTimer = null;
+
+function t(key) {
+  return translations[key] || FALLBACK_TRANSLATIONS[key] || key;
+}
 
 function applyTranslations() {
-  // Update HTML lang attribute
   const htmlRoot = document.getElementById("html-root");
   if (htmlRoot && translations.html_lang) {
     htmlRoot.setAttribute("lang", translations.html_lang);
   }
+  if (translations.window_title) {
+    document.title = translations.window_title;
+  }
 
-  // Update elements with data-i18n-text attribute
   document.querySelectorAll("[data-i18n-text]").forEach((el) => {
     const key = el.getAttribute("data-i18n-text");
     if (translations[key]) {
@@ -32,7 +58,6 @@ function applyTranslations() {
     }
   });
 
-  // Update textarea placeholder
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     const key = el.getAttribute("data-i18n-placeholder");
     if (translations[key]) {
@@ -40,97 +65,108 @@ function applyTranslations() {
     }
   });
 
-  // Update counter with current count
   updateCounter();
+}
+
+function canSubmit() {
+  const text = textarea.value;
+  return !saving && text.trim().length > 0 && text.length <= MAX_CHARS;
 }
 
 function updateCounter() {
   const length = textarea.value.length;
-  const counterFormat = translations.counter_format || "{count} / {max}";
-  counter.textContent = counterFormat
+  counter.textContent = t("counter_format")
     .replace("{count}", length)
     .replace("{max}", MAX_CHARS);
-  if (counterMeta) {
-    counterMeta.classList.toggle("hidden", length < COUNTER_SHOW_AT);
-  }
-  submitBtn.disabled = length === 0 || length > MAX_CHARS;
+  counter.classList.toggle("hidden", length < COUNTER_SHOW_AT);
+  counter.classList.toggle("near-limit", length >= COUNTER_WARN_AT);
+  submitBtn.disabled = !canSubmit();
 }
 
-function revealPanel(panel) {
-  panel.classList.remove("hidden");
-  panel.classList.add("enter");
-  panel.addEventListener(
-    "animationend",
-    () => {
-      panel.classList.remove("enter");
-    },
-    { once: true }
-  );
+function showStatus(message) {
+  clearTimeout(statusTimer);
+  statusEl.textContent = message;
+  statusTimer = setTimeout(() => {
+    statusEl.textContent = "";
+  }, STATUS_DURATION_MS);
+}
+
+function clearStatus() {
+  clearTimeout(statusTimer);
+  statusEl.textContent = "";
 }
 
 function showForm() {
-  revealPanel(formView);
   listView.classList.add("hidden");
+  formView.classList.remove("hidden");
   textarea.focus();
-  setTimeout(() => textarea.focus(), 50);
 }
 
-function showList() {
+async function showList() {
   formView.classList.add("hidden");
-  revealPanel(listView);
+  listView.classList.remove("hidden");
+  await refreshList();
+  listTitle.focus();
 }
 
 function truncate(text) {
   if (text.length <= PREVIEW_CHARS) {
     return text;
   }
-  return `${text.slice(0, PREVIEW_CHARS)}...`;
+  // Drop trailing spaces/dots so the ellipsis doesn't read "visible.…".
+  return `${text.slice(0, PREVIEW_CHARS).replace(/[\s.]+$/, "")}…`;
+}
+
+function focusAfterDelete(index) {
+  const boxes = ideasContainer.querySelectorAll("input[type=checkbox]");
+  if (boxes.length === 0) {
+    showFormBtn.focus();
+    return;
+  }
+  boxes[Math.min(index, boxes.length - 1)].focus();
 }
 
 function renderIdeas(ideas) {
   ideasContainer.innerHTML = "";
-  if (!ideas.length) {
-    emptyState.classList.remove("hidden");
-    return;
-  }
-  emptyState.classList.add("hidden");
+  emptyState.classList.toggle("hidden", ideas.length > 0);
 
   ideas.forEach((idea, index) => {
-    const card = document.createElement("div");
-    card.className = "idea-card";
+    const item = document.createElement("li");
+    item.className = "idea-card";
 
     const text = document.createElement("p");
+    text.id = `idea-${index}`;
     text.textContent = truncate(idea);
 
     const label = document.createElement("label");
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
+    checkbox.setAttribute("aria-describedby", text.id);
     checkbox.addEventListener("change", async () => {
       if (!checkbox.checked) {
         return;
       }
-      const confirmMessage = translations.delete_confirm || "Delete this idea?";
-      const ok = window.confirm(confirmMessage);
-      if (!ok) {
+      if (!window.confirm(t("delete_confirm"))) {
         checkbox.checked = false;
         return;
       }
       const result = await window.pywebview.api.delete_idea(index);
       if (result.ok) {
         await refreshList();
+        focusAfterDelete(index);
       } else {
         checkbox.checked = false;
       }
     });
+
     const span = document.createElement("span");
-    span.textContent = translations.delete_label || "delete";
+    span.textContent = t("delete_label");
 
     label.appendChild(checkbox);
     label.appendChild(span);
-
-    card.appendChild(text);
-    card.appendChild(label);
-    ideasContainer.appendChild(card);
+    item.appendChild(text);
+    item.appendChild(label);
+    ideasContainer.appendChild(item);
   });
 }
 
@@ -140,49 +176,66 @@ async function refreshList() {
 }
 
 async function submitIdea() {
-  formError.textContent = "";
-  const text = textarea.value;
-  const result = await window.pywebview.api.save_idea(text);
-  if (!result.ok) {
-    formError.textContent = translations.form_error || "Unable to save this idea.";
+  if (!canSubmit()) {
     return;
   }
-  textarea.value = "";
-  updateCounter();
+  formError.textContent = "";
+  saving = true;
+  submitBtn.disabled = true;
+  try {
+    const result = await window.pywebview.api.save_idea(textarea.value);
+    if (!result.ok) {
+      formError.textContent = t("form_error");
+      return;
+    }
+    textarea.value = "";
+    showStatus(t("saved_message"));
+  } catch (error) {
+    console.error("Failed to save idea:", error);
+    formError.textContent = t("form_error");
+  } finally {
+    saving = false;
+    updateCounter();
+    // Ready for the next idea straight away.
+    textarea.focus();
+  }
 }
 
-textarea.addEventListener("input", updateCounter);
-submitBtn.addEventListener("click", submitIdea);
-showListBtn.addEventListener("click", async () => {
-  showList();
-  await refreshList();
+textarea.addEventListener("input", () => {
+  clearStatus();
+  formError.textContent = "";
+  updateCounter();
 });
+
+textarea.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    submitIdea();
+  }
+});
+
+submitBtn.addEventListener("click", submitIdea);
+showListBtn.addEventListener("click", showList);
 showFormBtn.addEventListener("click", showForm);
 
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !listView.classList.contains("hidden")) {
+    event.preventDefault();
+    showForm();
+  }
+});
+
 window.addEventListener("pywebviewready", async () => {
-  // Load translations from backend
   try {
     translations = await window.pywebview.api.get_translations();
-    applyTranslations();
   } catch (error) {
     console.error("Failed to load translations:", error);
-    // Use default English translations as fallback
-    translations = {
-      textarea_placeholder: "Your idea:",
-      counter_format: "{count} / {max}",
-      submit_button: "Save this idea",
-      show_list_button: "Ideas list",
-      form_error: "Unable to save this idea.",
-      list_title: "Ideas",
-      new_idea_button: "I have a new idea",
-      empty_state: "No ideas yet.",
-      delete_label: "delete",
-      delete_confirm: "Delete this idea?",
-      html_lang: "en",
-    };
-    applyTranslations();
+    translations = { ...FALLBACK_TRANSLATIONS };
   }
-  
-  updateCounter();
+  applyTranslations();
   showForm();
 });
+
+// Usable before the bridge is ready: focus the field immediately.
+textarea.focus();
+updateCounter();

@@ -1,194 +1,249 @@
+/*
+ * Hirameki — the app should disappear behind the act of writing (agent.md).
+ * One typeface, one accent colour, no decorative motion.
+ * Contrast ratios are noted next to each text colour (WCAG 2.2 AA).
+ */
+
 :root {
   --bg: #f3efe7;
   --paper: #fffdf8;
-  --paper-soft: #f8f2e5;
-  --ink: #1c1a16;
-  --muted: #5f5646;
-  --edge: #d6c7ad;
-  --edge-strong: #b9a481;
-  --accent: #0f5f53;
+  --ink: #1c1a16;          /* 16.6:1 on --paper */
+  --muted: #5f5646;        /* 6.9:1 on --paper */
+  --placeholder: #6e6556;  /* 5.5:1 on --paper */
+  --edge: #b9a481;         /* field border, 2.3:1 — reinforced on focus */
+  --edge-strong: #8a7a5c;  /* 4.1:1 on --paper: input boundary (1.4.11) */
+  --accent: #0f5f53;       /* 7.4:1 on --paper, white text on it 7.6:1 */
   --accent-strong: #0a4a40;
-  --danger: #9f1c22;
-  --shadow: 0 28px 55px rgba(53, 35, 11, 0.16);
-  --shadow-soft: 0 10px 24px rgba(53, 35, 11, 0.1);
+  --accent-soft: #e3efec;
+  --success: #1d5e2a;      /* 7.2:1 on --paper */
+  --danger: #9f1c22;       /* 7.4:1 on --paper */
+  --disabled-bg: #e4ded2;
+  --disabled-ink: #5f5646; /* 5.6:1 on --disabled-bg */
+
+  --font: "Luciole", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible",
+    "Source Sans 3", "Noto Sans", system-ui, sans-serif;
+  --radius: 12px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family: "Source Sans 3", "Noto Sans", "DejaVu Sans", sans-serif;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--bg);
-  min-height: 100vh;
-  position: relative;
-  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+/* Full-height column: the writing area takes all the space the window
+   gives it instead of leaving an empty bottom half. */
 .app {
-  position: relative;
-  z-index: 1;
   max-width: 760px;
+  height: 100%;
   margin: 0 auto;
-  padding: 36px 24px 48px;
-  display: grid;
-  gap: 18px;
-}
-
-.brand {
-  display: grid;
-  gap: 4px;
-  opacity: 0;
-  transform: translateY(-7px);
-  animation: fadeSlideIn 360ms ease-out forwards;
-}
-
-.brand .eyebrow {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--muted);
-  font-size: 0.73rem;
-  font-weight: 700;
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .brand h1 {
   margin: 0;
-  font-family: "Merriweather", Georgia, serif;
-  font-size: clamp(1.6rem, 3.8vw, 2rem);
+  font-size: 1.125rem;
+  font-weight: 700;
   letter-spacing: 0.01em;
-  line-height: 1.15;
+  color: var(--muted);
 }
 
 .panel {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(255, 247, 230, 0.84)),
-    var(--paper);
-  border: 1px solid rgba(185, 164, 129, 0.62);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(4px);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 16px;
 }
 
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.hidden {
+  display: none !important;
 }
 
-@keyframes fadeSlideIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.panel.enter {
-  animation: panelIn 220ms ease-out;
-}
+/* ---------- Writing ---------- */
 
 textarea {
+  flex: 1;
+  min-height: 160px;
   width: 100%;
-  border-radius: 14px;
-  border: 1px solid var(--edge);
-  padding: 14px 15px;
-  font-size: 1rem;
-  background: linear-gradient(180deg, #ffffff, #fffdfa);
-  min-height: 200px;
-  resize: vertical;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  resize: none;
+  border: 1px solid var(--edge-strong);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  /* Comfortable line length for prose. */
+  max-width: 100%;
 }
 
-textarea#idea {
-  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
-    Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
-  line-height: 1.55;
-  letter-spacing: 0.01em;
+textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
 }
 
 textarea:focus-visible {
-  outline: none;
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 95, 83, 0.16);
+}
+
+.toolbar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 
 .meta {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
+  align-items: center;
+  gap: 12px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
 }
 
-.actions {
-  margin-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.hint {
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  color: var(--muted);
 }
+
+.counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.counter.near-limit {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.status {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.status:empty {
+  display: none;
+}
+
+/* The confirmation takes the hint's place so the toolbar doesn't reflow. */
+.status:not(:empty) ~ .hint {
+  display: none;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.error:empty {
+  display: none;
+}
+
+/* ---------- Buttons ---------- */
 
 button {
-  padding: 12px 18px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: linear-gradient(180deg, #1a7e70, var(--accent));
-  color: #fff;
-  font-size: 0.98rem;
+  font-family: var(--font);
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  line-height: 1.25;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: #ffffff;
   cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: transform 110ms ease, box-shadow 110ms ease, background 110ms ease;
 }
 
 button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 26px rgba(15, 95, 83, 0.25);
-  background: linear-gradient(180deg, #218e7f, var(--accent-strong));
+  background: var(--accent-strong);
 }
 
-button:active:not(:disabled) {
-  transform: translateY(0);
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button:disabled {
-  opacity: 0.58;
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
   cursor: not-allowed;
-  box-shadow: none;
-}
-
-button:focus-visible,
-input:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(15, 95, 83, 0.24);
 }
 
 .secondary {
   background: var(--paper);
   color: var(--accent);
   border-color: var(--edge-strong);
-  box-shadow: none;
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--paper-soft);
-  box-shadow: 0 10px 20px rgba(53, 35, 11, 0.12);
+  background: var(--accent-soft);
 }
 
-.error {
-  color: var(--danger);
-  margin: 12px 0 0;
-  min-height: 20px;
-  font-weight: 600;
+/* "Consulter" is a navigation link per agent.md, styled as such. */
+.link {
+  min-height: 44px;
+  padding: 10px 4px;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
+.link:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- List ---------- */
 
 .list-header {
   display: flex;
@@ -200,73 +255,113 @@ input:focus-visible {
 
 .list-header h2 {
   margin: 0;
-  font-family: "Merriweather", Georgia, serif;
-  font-size: 1.34rem;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
-#ideas {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
+.list-header h2:focus {
+  outline: none;
+}
+
+.ideas {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .idea-card {
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(185, 164, 129, 0.65);
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 8px 18px rgba(53, 35, 11, 0.08);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 4px;
+  border-top: 1px solid var(--edge);
+}
+
+.idea-card:first-child {
+  border-top: none;
 }
 
 .idea-card p {
-  margin: 0 0 12px;
+  flex: 1;
+  margin: 0;
   white-space: pre-wrap;
-  line-height: 1.45;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
 }
 
 .idea-card label {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
   color: var(--muted);
+  cursor: pointer;
 }
 
 .idea-card input[type="checkbox"] {
-  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--danger);
+  cursor: pointer;
+}
+
+.idea-card input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .empty {
   margin: 16px 0 0;
   color: var(--muted);
-  font-style: italic;
 }
 
-.hidden {
-  display: none;
-}
+/* ---------- Preferences ---------- */
 
-@media (max-width: 680px) {
-  .app {
-    padding: 24px 14px 36px;
-    gap: 14px;
+@media (prefers-reduced-motion: no-preference) {
+  .status {
+    animation: statusIn 160ms ease-out;
   }
 
+  @keyframes statusIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  button,
+  textarea,
   .panel {
-    border-radius: 14px;
-    padding: 16px;
+    border: 1px solid CanvasText;
   }
 
-  .actions {
+  button:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+@media (max-width: 520px) {
+  .app {
+    padding: 12px;
+  }
+
+  .toolbar {
     flex-direction: column;
-  }
-
-  .actions button,
-  .list-header button {
-    width: 100%;
-  }
-
-  .list-header {
     align-items: stretch;
+  }
+
+  .actions button:not(.link) {
+    width: 100%;
   }
 }

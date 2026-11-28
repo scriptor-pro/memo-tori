@@ -105,15 +105,15 @@ class TestGetTranslations:
         """Should return English translations"""
         trans = i18n.get_translations("en")
         assert trans == i18n.TRANSLATIONS["en"]
-        assert trans["window_title"] == "Memo Tori"
-        assert trans["submit_button"] == "Save this idea"
+        assert trans["window_title"] == "Hirameki"
+        assert trans["submit_button"] == "Save"
     
     def test_get_french_translations(self):
         """Should return French translations"""
         trans = i18n.get_translations("fr")
         assert trans == i18n.TRANSLATIONS["fr"]
-        assert trans["window_title"] == "Memo Tori"
-        assert trans["submit_button"] == "Sauvegarder cette idée"
+        assert trans["window_title"] == "Hirameki"
+        assert trans["submit_button"] == "Enregistrer"
     
     def test_get_translations_invalid_language_returns_default(self):
         """Should return default translations for invalid language"""
@@ -139,12 +139,12 @@ class TestTranslate:
     def test_translate_existing_key_en(self):
         """Should translate existing key in English"""
         result = i18n.translate("submit_button", lang="en")
-        assert result == "Save this idea"
+        assert result == "Save"
     
     def test_translate_existing_key_fr(self):
         """Should translate existing key in French"""
         result = i18n.translate("submit_button", lang="fr")
-        assert result == "Sauvegarder cette idée"
+        assert result == "Enregistrer"
     
     def test_translate_missing_key_returns_key(self):
         """Should return the key itself if translation not found"""
@@ -170,12 +170,12 @@ class TestTranslate:
         """Should auto-detect language when not specified"""
         monkeypatch.setenv("MEMO_TORI_LANG", "fr")
         result = i18n.translate("submit_button")
-        assert result == "Sauvegarder cette idée"
+        assert result == "Enregistrer"
     
     def test_t_alias_works(self):
         """Should work using the 't' alias"""
         result = i18n.t("submit_button", lang="en")
-        assert result == "Save this idea"
+        assert result == "Save"
         assert i18n.t == i18n.translate
 
 

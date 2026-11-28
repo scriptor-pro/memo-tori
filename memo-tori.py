@@ -111,6 +111,8 @@ class Api:
 if __name__ == "__main__":
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     html_path = _resource_path("web", "index.html").as_uri()
-    window_title = f"{TRANSLATIONS.get('window_title', 'Memo Tori')} {VERSION}"
-    webview.create_window(window_title, html_path, js_api=Api(), width=700, height=800)
+    window_title = f"{TRANSLATIONS.get('window_title', 'Hirameki')} {VERSION}"
+    webview.create_window(
+        window_title, html_path, js_api=Api(), width=640, height=560, min_size=(360, 320)
+    )
     webview.start()

@@ -1,5 +1,5 @@
 """
-Internationalization (i18n) module for Memo Tori.
+Internationalization (i18n) module for Hirameki (Memo Tori).
 
 Supports English (en) and French (fr) locales.
 Language is determined by:
@@ -19,43 +19,49 @@ DEFAULT_LANGUAGE = "en"
 TRANSLATIONS = {
     "en": {
         # Window title
-        "window_title": "Memo Tori",
-        
+        "window_title": "Hirameki",
+
         # Form view
+        "textarea_label": "Your idea",
         "textarea_placeholder": "Your idea:",
         "counter_format": "{count} / {max}",
-        "submit_button": "Save this idea",
-        "show_list_button": "Ideas list",
+        "submit_button": "Save",
+        "show_list_button": "See my ideas",
+        "shortcut_hint": "Ctrl+Enter to save",
+        "saved_message": "Idea saved.",
         "form_error": "Unable to save this idea.",
-        
+
         # List view
-        "list_title": "Ideas",
-        "new_idea_button": "I have a new idea",
+        "list_title": "My ideas",
+        "new_idea_button": "New idea",
         "empty_state": "No ideas yet.",
         "delete_label": "delete",
         "delete_confirm": "Delete this idea?",
-        
+
         # HTML meta
         "html_lang": "en",
     },
     "fr": {
         # Window title
-        "window_title": "Memo Tori",
-        
-        # Form view
-        "textarea_placeholder": "Ton idée :",
+        "window_title": "Hirameki",
+
+        # Form view (French typography: narrow no-break space before : and ?)
+        "textarea_label": "Ton idée",
+        "textarea_placeholder": "Ton idée\u202f:",
         "counter_format": "{count} / {max}",
-        "submit_button": "Sauvegarder cette idée",
-        "show_list_button": "Liste des idées",
+        "submit_button": "Enregistrer",
+        "show_list_button": "Consulter mes idées",
+        "shortcut_hint": "Ctrl+Entrée pour enregistrer",
+        "saved_message": "Idée enregistrée.",
         "form_error": "Impossible d'enregistrer cette idée.",
-        
+
         # List view
-        "list_title": "Idées",
-        "new_idea_button": "J'ai une nouvelle idée",
+        "list_title": "Mes idées",
+        "new_idea_button": "Nouvelle idée",
         "empty_state": "Aucune idée pour le moment.",
         "delete_label": "effacer",
-        "delete_confirm": "Effacer cette idée ?",
-        
+        "delete_confirm": "Effacer cette idée\u202f?",
+
         # HTML meta
         "html_lang": "fr",
     }
